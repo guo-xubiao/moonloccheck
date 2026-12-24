@@ -40,7 +40,19 @@ test "library quick start" {
 }
 ```
 
-Add module `guo-xubiao/moonloccheck` and import its root package once a Mooncakes release is available. The current source is usable locally; registry release and competition acceptance are not yet confirmed.
+The published release is [MoonLocCheck 0.1.0 on Mooncakes](https://mooncakes.io/docs/guo-xubiao/moonloccheck@0.1.0). In an existing MoonBit module, run `moon add guo-xubiao/moonloccheck@0.1.0` and add the root package to its `moon.pkg` imports (for example, `"guo-xubiao/moonloccheck" @moonloccheck`). A separate consumer module was tested against the public registry release on native, JavaScript and Wasm, with clean CSV and duplicate-key assertions.
+
+### Install the published CLI
+
+From a directory where you want a local binary (Linux example):
+
+```sh
+moon install guo-xubiao/moonloccheck/cmd/main@0.1.0 --bin ./bin
+./bin/main --help
+./bin/main --strict path/to/translations.csv
+```
+
+These commands use the published version, not a source checkout. The executable is currently named `main`. Anonymous installation and both successful and failing lint cases were verified on Linux; Windows installation has not been tested. Competition acceptance is separate from publication and has not been confirmed.
 
 ## Reproduce the tests
 
