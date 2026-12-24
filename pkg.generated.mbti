@@ -1,0 +1,28 @@
+// Generated file, DON'T EDIT IT
+package "guo-xubiao/moonloccheck"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn lint_bytes(Bytes, delimiter? : Char) -> Array[Diagnostic]
+
+pub fn lint_string(String, delimiter? : Char) -> Array[Diagnostic]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Diagnostic {
+  severity : String
+  code : String
+  line : Int32
+  column : Int32
+  message : String
+}
+
+// Type aliases
+
+// Traits

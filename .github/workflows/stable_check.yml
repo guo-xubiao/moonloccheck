@@ -1,0 +1,23 @@
+name: MoonLocCheck CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MoonBit stable
+        uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+      - run: moon version --all
+      - run: moon update
+      - run: moon check --deny-warn
+      - run: moon test --target native
+      - run: moon test --target js
+      - run: moon test --target wasm
+      - run: moon build --target native
+      - run: bash tests/cli.sh
+      - run: moon fmt && git diff --exit-code

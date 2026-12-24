@@ -1,0 +1,9 @@
+en,?plural,?context,fr,ru,zh,_notes
+?pluralrule,,,nplurals=2; plural=(n >= 2);,,,optional custom rule
+Letter,,Alphabet,Lettre,Буква,字母,context A
+Letter,,Message,Courrier,Письмо,信件,context B
+There is %d coin,There are %d coins,Shop,%d pièce,%d монета,%d枚硬币,plural
+,,,%d pièces,%d монеты,,plural 2
+,,,,%d монет,,plural 3
+Welcome,,,Bienvenue,Добро пожаловать,欢迎,comment ignored
+Line,,,"Bonjour, ami","Привет, друг","你好，朋友",quoted comma
