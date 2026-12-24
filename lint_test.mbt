@@ -219,3 +219,28 @@ test "source locale can be key header and absent source fails explicitly" {
   )
   assert_true(missing.iter().any(fn(d) { d.code == "GODOT_SOURCE_LOCALE" }))
 }
+
+///|
+test "version-aware locale catalog and tested script and country names" {
+  let data = "keys,tok,zh_Hans_CN,pt_BR,fr_XX\nA,toki,你好,Olá,Bonjour"
+  let a = @moonloccheck.lint_string(data, godot_version="4.6")
+  assert_true(
+    a.iter().any(fn(d) { d.code == "GODOT_LOCALE_HEADER" && d.column == 2 }),
+  )
+  assert_true(
+    a
+    .iter()
+    .any(fn(d) {
+      d.code == "GODOT_LOCALE_SUFFIX" &&
+      d.column == 5 &&
+      d.severity == "warning"
+    }),
+  )
+  assert_true(!a.iter().any(fn(d) { d.column == 3 || d.column == 4 }))
+  let b = @moonloccheck.lint_string(data, godot_version="4.7")
+  assert_true(!b.iter().any(fn(d) { d.column == 2 }))
+  assert_eq(
+    @moonloccheck.lint_string(data, godot_version="4.0")[0].code,
+    "GODOT_VERSION",
+  )
+}

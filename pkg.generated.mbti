@@ -7,9 +7,9 @@ import {
 }
 
 // Values
-pub fn lint_bytes(Bytes, delimiter? : Char, strict? : Bool, source_locale? : String) -> Array[Diagnostic]
+pub fn lint_bytes(Bytes, delimiter? : Char, strict? : Bool, source_locale? : String, godot_version? : String) -> Array[Diagnostic]
 
-pub fn lint_string(String, delimiter? : Char, strict? : Bool, source_locale? : String) -> Array[Diagnostic]
+pub fn lint_string(String, delimiter? : Char, strict? : Bool, source_locale? : String, godot_version? : String) -> Array[Diagnostic]
 
 // Errors
 

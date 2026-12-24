@@ -36,12 +36,13 @@ fn locale_key(value : String) -> String {
 }
 
 ///|
-fn locale_shape(value : String) -> Bool {
+fn locale_shape(value : String, godot_version~ : String = "4.7") -> Bool {
   let normalized = locale_key(value)
   let primary = match normalized.split_once("_") {
     Some((part, _)) => part.to_owned()
     None => normalized
   }
+  !(godot_version == "4.6" && primary == "tok") &&
   godot_languages.contains(primary) &&
   normalized
   .to_array()
@@ -49,6 +50,34 @@ fn locale_shape(value : String) -> Bool {
   .all(fn(c) { c.is_ascii_alphabetic() || c.is_ascii_digit() || c == '_' }) &&
   !normalized.contains("__") &&
   !normalized.has_suffix("_")
+}
+
+///|
+fn locale_suffix_warning(value : String) -> Bool {
+  let parts = locale_key(value)
+    .split("_")
+    .map(fn(p) { p.to_owned() })
+    .to_array()
+  let mut i = 1
+  // Canonically cased script slot. Longer variant labels are not exhaustively validated.
+  if i < parts.length() &&
+    parts[i].length() == 4 &&
+    parts[i].to_array().iter().all(fn(c) { c.is_ascii_alphabetic() }) {
+    if godot_scripts.contains(parts[i]) {
+      i = i + 1
+    } else if parts[i].to_array()[0].is_ascii_uppercase() &&
+      parts[i].to_array()[1].is_ascii_lowercase() {
+      return true
+    }
+  }
+  if i < parts.length() &&
+    parts[i].length() == 2 &&
+    parts[i].to_array().iter().all(fn(c) { c.is_ascii_alphabetic() }) {
+    if !godot_countries.contains(parts[i]) {
+      return true
+    }
+  }
+  false
 }
 
 ///|
@@ -226,7 +255,15 @@ fn lint_default(
   input : Bytes,
   delimiter~ : Char = ',',
   source_locale~ : String = "",
+  godot_version~ : String = "4.7",
 ) -> Array[Diagnostic] {
+  if godot_version != "4.6" && godot_version != "4.7" {
+    return [
+      diagnostic(
+        "error", "GODOT_VERSION", 1, 1, "Supported Godot versions are 4.6 and 4.7",
+      ),
+    ]
+  }
   let parsed = parse_bytes(input, delimiter)
   if parsed.diagnostics.length() > 0 {
     return parsed.diagnostics
@@ -279,7 +316,7 @@ fn lint_default(
       context_col = i
     } else if value == "?plural" {
       plural_col = i
-    } else if !locale_shape(value) {
+    } else if !locale_shape(value, godot_version~) {
       result.push(
         diagnostic(
           "error",
@@ -291,6 +328,17 @@ fn lint_default(
       )
     } else {
       locale_cols.push(i)
+      if locale_suffix_warning(value) {
+        result.push(
+          diagnostic(
+            "warning",
+            "GODOT_LOCALE_SUFFIX",
+            header.line,
+            i + 1,
+            "Locale script or region suffix is not listed in the tested Godot versions",
+          ),
+        )
+      }
     }
   }
   if locale_cols.length() == 0 {
@@ -307,7 +355,8 @@ fn lint_default(
   let mut source_col = -1
   if source_locale != "" {
     let wanted = locale_key(source_locale)
-    if locale_shape(header.fields[0]) && locale_key(header.fields[0]) == wanted {
+    if locale_shape(header.fields[0], godot_version~) &&
+      locale_key(header.fields[0]) == wanted {
       source_col = 0
     } else {
       for col in locale_cols {
@@ -506,8 +555,14 @@ pub fn lint_bytes(
   delimiter~ : Char = ',',
   strict~ : Bool = false,
   source_locale~ : String = "",
+  godot_version~ : String = "4.7",
 ) -> Array[Diagnostic] {
-  let diagnostics = lint_default(input, delimiter~, source_locale~)
+  let diagnostics = lint_default(
+    input,
+    delimiter~,
+    source_locale~,
+    godot_version~,
+  )
   if !strict {
     return diagnostics
   }
@@ -526,6 +581,13 @@ pub fn lint_string(
   delimiter~ : Char = ',',
   strict~ : Bool = false,
   source_locale~ : String = "",
+  godot_version~ : String = "4.7",
 ) -> Array[Diagnostic] {
-  lint_bytes(@utf8.encode(input), delimiter~, strict~, source_locale~)
+  lint_bytes(
+    @utf8.encode(input),
+    delimiter~,
+    strict~,
+    source_locale~,
+    godot_version~,
+  )
 }

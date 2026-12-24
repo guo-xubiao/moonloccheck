@@ -7,7 +7,7 @@ Offline localization CSV quality gate for Godot 4.6/4.7, implemented in MoonBit.
 - Strict UTF-8 without BOM, well-formed quoting, quoted lines and fields; uses [NyaCSV 0.3.4](https://mooncakes.io/docs/moonbit-community/NyaCSV@0.3.4) for field parsing.
 - Godot-specific checks: locale columns, `?context`, `?plural`, `?pluralrule`, `_` comments, duplicate `(key, context)`, row width, missing translations and plural counts/gaps.
 - Warning-only heuristic for common printf and named `{placeholders}`. No assertion of translation quality, custom plural expression semantic correctness, or game/UI behavior.
-- Custom plural expressions are parsed against a bounded gettext-style syntax grammar without evaluating them. Default plural counts come from the tested Godot versions; unknown counts are not guessed. Language catalog is Godot 4.7.2 (4.6.3 has the same set except `tok`). Normalization covers hyphens and tested legacy aliases, not every variant or script/region combination.
+- Custom plural expressions are parsed against a bounded gettext-style syntax grammar without evaluating them. Default plural counts come from the tested Godot versions; unknown counts are not guessed. Language catalog supports Godot 4.6.3/4.7.2 explicitly (4.6.3 lacks `tok`), with warnings for unrecognized canonical script/region suffixes. Normalization covers hyphens and tested legacy aliases, not every variant or script/region combination.
 
 ## Quick start
 
@@ -21,7 +21,7 @@ moon run --target native cmd/main -- fixtures/godot/messages.csv
 moon run --target native cmd/main -- --json fixtures/godot/messages.csv
 ```
 
-After `moon build --target native`, run the generated `cmd/main/main.exe` binary (path reported by MoonBit). Use `--delimiter comma|semicolon|tab` to select a delimiter, `--json` for machine-readable diagnostics, `--strict` to promote all warnings to errors, `--source-locale en` to explicitly select the source language column, and `-` for stdin. Exit statuses: 0 no errors (warnings may remain unless `--strict` is set), 1 lint errors, 2 usage/I/O failure. JSON diagnostics contain `severity`, `code`, `line`, `column`, and `message`; line numbers are one-based physical record starts for semantic diagnostics, and physical character positions for CSV syntax diagnostics.
+After `moon build --target native`, run the generated `cmd/main/main.exe` binary (path reported by MoonBit). Use `--delimiter comma|semicolon|tab` to select a delimiter, `--json` for machine-readable diagnostics, `--strict` to promote all warnings to errors, `--source-locale en` to explicitly select the source language column, `--godot-version 4.6|4.7` to select the tested language catalog (default 4.7), and `-` for stdin. Exit statuses: 0 no errors (warnings may remain unless `--strict` is set), 1 lint errors, 2 usage/I/O failure. JSON diagnostics contain `severity`, `code`, `line`, `column`, and `message`; line numbers are one-based physical record starts for semantic diagnostics, and physical character positions for CSV syntax diagnostics.
 
 **Source language:** With `--source-locale`, a missing source cell is an error and placeholder comparisons use that exact locale, even when the source has no placeholders. If the top-left heading matches the source locale, the source text is the key/plural key. Without this flag, base behavior uses placeholders in the key or first locale as a heuristic.
 

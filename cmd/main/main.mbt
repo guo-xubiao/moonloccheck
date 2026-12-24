@@ -1,5 +1,5 @@
 ///|
-let usage : String = "Usage: moonloccheck [--json] [--strict] [--source-locale LOCALE] [--delimiter comma|semicolon|tab] <file|->\n"
+let usage : String = "Usage: moonloccheck [--json] [--strict] [--source-locale LOCALE] [--godot-version 4.6|4.7] [--delimiter comma|semicolon|tab] <file|->\n"
 
 ///|
 async fn main {
@@ -8,6 +8,7 @@ async fn main {
   let mut as_json = false
   let mut strict = false
   let mut source_locale = ""
+  let mut godot_version = "4.7"
   let mut delimiter = ','
   let mut path : String? = None
   while i < args.length() {
@@ -18,6 +19,14 @@ async fn main {
       }
       "--json" => as_json = true
       "--strict" => strict = true
+      "--godot-version" => {
+        i = i + 1
+        if i >= args.length() || (args[i] != "4.6" && args[i] != "4.7") {
+          @stdio.stderr.text.write(usage)
+          @env.exit(2)
+        }
+        godot_version = args[i]
+      }
       "--source-locale" => {
         i = i + 1
         if i >= args.length() || args[i].has_prefix("-") || args[i] == "" {
@@ -70,7 +79,13 @@ async fn main {
       @env.exit(2)
     }
   }
-  let results = @lib.lint_bytes(input, delimiter~, strict~, source_locale~)
+  let results = @lib.lint_bytes(
+    input,
+    delimiter~,
+    strict~,
+    source_locale~,
+    godot_version~,
+  )
   let mut errors = 0
   let mut warnings = 0
   for d in results {

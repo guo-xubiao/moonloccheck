@@ -29,4 +29,9 @@ printf 'keys,fr,en\nA,Bonjour,\n' > "$tmp/source.csv"
 set +e; "$bin" --source-locale en --json "$tmp/source.csv" > "$tmp/out"; status=$?; set -e
 [[ $status == 1 ]]
 python -c 'import json,sys; assert any(d["code"]=="GODOT_EMPTY_SOURCE" and d["column"]==3 for d in json.load(open(sys.argv[1])))' "$tmp/out"
-echo '7 CLI acceptance cases passed'  
+printf 'keys,tok\nA,toki\n' > "$tmp/version.csv"
+"$bin" --godot-version 4.7 "$tmp/version.csv" > "$tmp/out"
+set +e; "$bin" --godot-version 4.6 --json "$tmp/version.csv" > "$tmp/out"; status=$?; set -e
+[[ $status == 1 ]]
+python -c 'import json,sys; assert any(d["code"]=="GODOT_LOCALE_HEADER" for d in json.load(open(sys.argv[1])))' "$tmp/out"
+echo '8 CLI acceptance cases passed'   
