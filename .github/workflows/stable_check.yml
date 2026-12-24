@@ -21,4 +21,5 @@ jobs:
       - run: moon build --target native
       - run: bash tests/cli.sh
       - run: python3 tests/corpus.py
+      - run: python3 tests/scale_regression.py
       - run: moon fmt && git diff --exit-code

@@ -59,6 +59,7 @@ These commands use the published version, not a source checkout. The executable 
 - `moon test --target native`, `moon test --target js`, `moon test --target wasm`
 - `bash tests/cli.sh` (Linux, Bash and Python 3)
 - `bash tests/engine.sh /path/to/Godot` (official Godot 4.6.3/4.7.2 Linux builds; scratch import with exact TranslationServer values, no production project data).
+- `python3 tests/scale_regression.py` after native build: generate synthetic 10,000- and 50,000-row three-language CSV files and verify clean scans and three precisely located defects after multiline cells. Timings are observations only, not pass/fail speed thresholds. A published CLI can be used by passing its executable path.
 - `python3 tests/corpus.py` after native build: additional independent CSV static checks. `python3 tests/engine_matrix.py /path/to/Godot` independently verifies the three-file engine corpus, with `--negative-probes` and `--batch-import` available to observe other engine behavior.
 
 See [engine evidence](docs/ENGINE-EVIDENCE.md), including version provenance and known limitations. Language semantics follow the [Godot spreadsheet localization guide](https://docs.godotengine.org/en/4.7/tutorials/i18n/localization_using_spreadsheets.html) and [CSV importer documentation](https://docs.godotengine.org/en/4.7/classes/class_resourceimportercsvtranslation.html).
