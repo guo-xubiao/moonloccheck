@@ -6,8 +6,8 @@ Offline localization CSV quality gate for Godot 4.6/4.7, implemented in MoonBit.
 
 - Strict UTF-8 without BOM, well-formed quoting, quoted lines and fields; uses [NyaCSV 0.3.4](https://mooncakes.io/docs/moonbit-community/NyaCSV@0.3.4) for field parsing.
 - Godot-specific checks: locale columns, `?context`, `?plural`, `?pluralrule`, `_` comments, duplicate `(key, context)`, row width, missing translations and plural counts/gaps.
-- Warning-only heuristic for common printf and named `{placeholders}`. No assertion of translation quality, custom plural expression correctness, or game/UI behavior.
-- Default plural counts come from the tested Godot versions; unknown counts are not guessed. Language catalog is Godot 4.7.2 (4.6.3 has the same set except `tok`). Normalization covers hyphens and tested legacy aliases, not every variant or script/region combination.
+- Warning-only heuristic for common printf and named `{placeholders}`. No assertion of translation quality, custom plural expression semantic correctness, or game/UI behavior.
+- Custom plural expressions are parsed against a bounded gettext-style syntax grammar without evaluating them. Default plural counts come from the tested Godot versions; unknown counts are not guessed. Language catalog is Godot 4.7.2 (4.6.3 has the same set except `tok`). Normalization covers hyphens and tested legacy aliases, not every variant or script/region combination.
 
 ## Quick start
 

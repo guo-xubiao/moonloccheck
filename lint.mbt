@@ -118,14 +118,19 @@ fn placeholders(value : String) -> Array[String] {
 fn plural_count(rule : String) -> Int32? {
   let mut count = 0
   let mut have_expression = false
+  let mut have_count = false
   for clause in rule.split(";") {
+    if clause.to_owned().trim().to_owned() == "" {
+      continue
+    }
     if clause.to_owned().split_once("=") is Some((left, right)) {
       let name = left.to_owned().trim().to_owned()
       let value = right.to_owned().trim().to_owned()
       if name == "nplurals" {
-        if count != 0 || value == "" {
+        if have_count || value == "" {
           return None
         }
+        have_count = true
         for c in value.to_array() {
           if !c.is_ascii_digit() || count > 100000 {
             return None
@@ -133,14 +138,18 @@ fn plural_count(rule : String) -> Int32? {
           count = count * 10 + c.to_int() - '0'.to_int()
         }
       } else if name == "plural" {
-        if have_expression || value == "" {
+        if have_expression || !valid_plural_expression(value) {
           return None
         }
         have_expression = true
+      } else {
+        return None
       }
+    } else {
+      return None
     }
   }
-  if count > 0 && have_expression {
+  if have_count && count > 0 && have_expression {
     Some(count)
   } else {
     None
@@ -383,7 +392,7 @@ fn lint_default(
                   "GODOT_PLURAL_RULE_STRUCTURE",
                   row.line,
                   j + 1,
-                  "Expected positive nplurals count and nonempty plural expression; expression is not evaluated",
+                  "Expected positive nplurals and valid gettext-style plural syntax; expression is not evaluated",
                 ),
               )
           }
