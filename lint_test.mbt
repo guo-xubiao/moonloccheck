@@ -171,3 +171,15 @@ test "special columns cannot replace the message-key column" {
     )
   }
 }
+
+///|
+test "strict quality policy promotes warnings without changing codes or coordinates" {
+  let data = "keys,en,fr\nA,Hi,"
+  let normal = @moonloccheck.lint_string(data)
+  let strict = @moonloccheck.lint_string(data, strict=true)
+  assert_eq(normal[0].severity, "warning")
+  assert_eq(strict[0].severity, "error")
+  assert_eq(strict[0].code, normal[0].code)
+  assert_eq(strict[0].line, 2)
+  assert_eq(strict[0].column, 3)
+}

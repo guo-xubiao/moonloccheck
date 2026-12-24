@@ -21,7 +21,7 @@ moon run --target native cmd/main -- fixtures/godot/messages.csv
 moon run --target native cmd/main -- --json fixtures/godot/messages.csv
 ```
 
-After `moon build --target native`, run the generated `cmd/main/main.exe` binary (path reported by MoonBit). Use `--delimiter comma|semicolon|tab` to select a delimiter, `--json` for machine-readable diagnostics, and `-` for stdin. Exit statuses: 0 no errors (warnings may remain), 1 lint errors, 2 usage/I/O failure. JSON diagnostics contain `severity`, `code`, `line`, `column`, and `message`; line numbers are one-based physical record starts for semantic diagnostics, and physical character positions for CSV syntax diagnostics.
+After `moon build --target native`, run the generated `cmd/main/main.exe` binary (path reported by MoonBit). Use `--delimiter comma|semicolon|tab` to select a delimiter, `--json` for machine-readable diagnostics, `--strict` to promote all warnings to errors, and `-` for stdin. Exit statuses: 0 no errors (warnings may remain unless `--strict` is set), 1 lint errors, 2 usage/I/O failure. JSON diagnostics contain `severity`, `code`, `line`, `column`, and `message`; line numbers are one-based physical record starts for semantic diagnostics, and physical character positions for CSV syntax diagnostics.
 
 Library API:
 

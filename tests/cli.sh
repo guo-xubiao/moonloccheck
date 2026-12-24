@@ -19,4 +19,10 @@ set +e; "$bin" "$tmp/missing.csv" > "$tmp/out" 2> "$tmp/err"; status=$?; set -e
 [[ $status == 2 ]]; grep -qi 'read' "$tmp/err"
 set +e; "$bin" --invalid > "$tmp/out" 2> "$tmp/err"; status=$?; set -e
 [[ $status == 2 ]]; grep -qi 'usage' "$tmp/err"
-echo '5 CLI acceptance cases passed'
+printf 'keys,en,fr\nA,Hello,\n' > "$tmp/warning.csv"
+"$bin" --json "$tmp/warning.csv" > "$tmp/out"
+python -c 'import json,sys; assert json.load(open(sys.argv[1]))[0]["severity"]=="warning"' "$tmp/out"
+set +e; "$bin" --strict --json "$tmp/warning.csv" > "$tmp/out"; status=$?; set -e
+[[ $status == 1 ]]
+python -c 'import json,sys; d=json.load(open(sys.argv[1]))[0]; assert d["severity"]=="error" and d["code"]=="GODOT_MISSING_TRANSLATION"' "$tmp/out"
+echo '6 CLI acceptance cases passed' 

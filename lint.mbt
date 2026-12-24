@@ -213,7 +213,7 @@ fn check_plural_group(
 }
 
 ///|
-pub fn lint_bytes(input : Bytes, delimiter~ : Char = ',') -> Array[Diagnostic] {
+fn lint_default(input : Bytes, delimiter~ : Char = ',') -> Array[Diagnostic] {
   let parsed = parse_bytes(input, delimiter)
   if parsed.diagnostics.length() > 0 {
     return parsed.diagnostics
@@ -446,9 +446,29 @@ pub fn lint_bytes(input : Bytes, delimiter~ : Char = ',') -> Array[Diagnostic] {
 }
 
 ///|
+pub fn lint_bytes(
+  input : Bytes,
+  delimiter~ : Char = ',',
+  strict~ : Bool = false,
+) -> Array[Diagnostic] {
+  let diagnostics = lint_default(input, delimiter~)
+  if !strict {
+    return diagnostics
+  }
+  diagnostics.map(fn(d) {
+    if d.severity == "warning" {
+      diagnostic("error", d.code, d.line, d.column, d.message)
+    } else {
+      d
+    }
+  })
+}
+
+///|
 pub fn lint_string(
   input : String,
   delimiter~ : Char = ',',
+  strict~ : Bool = false,
 ) -> Array[Diagnostic] {
-  lint_bytes(@utf8.encode(input), delimiter~)
+  lint_bytes(@utf8.encode(input), delimiter~, strict~)
 }
