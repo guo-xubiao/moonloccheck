@@ -183,3 +183,39 @@ test "strict quality policy promotes warnings without changing codes or coordina
   assert_eq(strict[0].line, 2)
   assert_eq(strict[0].column, 3)
 }
+
+///|
+test "explicit source locale checks missing source and extra placeholders independent of column order" {
+  let r = @moonloccheck.lint_string(
+    "keys,fr,en\nA,Bonjour,\nB,Bonjour {name},Hello",
+    source_locale="en",
+  )
+  assert_true(
+    r
+    .iter()
+    .any(fn(d) {
+      d.code == "GODOT_EMPTY_SOURCE" && d.line == 2 && d.column == 3
+    }),
+  )
+  assert_true(
+    r
+    .iter()
+    .any(fn(d) {
+      d.code == "GODOT_PLACEHOLDER_MISMATCH" && d.line == 3 && d.column == 2
+    }),
+  )
+}
+
+///|
+test "source locale can be key header and absent source fails explicitly" {
+  let r = @moonloccheck.lint_string(
+    "en,?context,fr\nLetter,Alphabet,Lettre",
+    source_locale="en",
+  )
+  assert_eq(r.length(), 0)
+  let missing = @moonloccheck.lint_string(
+    "keys,fr\nA,Lettre",
+    source_locale="en",
+  )
+  assert_true(missing.iter().any(fn(d) { d.code == "GODOT_SOURCE_LOCALE" }))
+}

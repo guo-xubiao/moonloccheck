@@ -25,4 +25,8 @@ python -c 'import json,sys; assert json.load(open(sys.argv[1]))[0]["severity"]==
 set +e; "$bin" --strict --json "$tmp/warning.csv" > "$tmp/out"; status=$?; set -e
 [[ $status == 1 ]]
 python -c 'import json,sys; d=json.load(open(sys.argv[1]))[0]; assert d["severity"]=="error" and d["code"]=="GODOT_MISSING_TRANSLATION"' "$tmp/out"
-echo '6 CLI acceptance cases passed' 
+printf 'keys,fr,en\nA,Bonjour,\n' > "$tmp/source.csv"
+set +e; "$bin" --source-locale en --json "$tmp/source.csv" > "$tmp/out"; status=$?; set -e
+[[ $status == 1 ]]
+python -c 'import json,sys; assert any(d["code"]=="GODOT_EMPTY_SOURCE" and d["column"]==3 for d in json.load(open(sys.argv[1])))' "$tmp/out"
+echo '7 CLI acceptance cases passed'  

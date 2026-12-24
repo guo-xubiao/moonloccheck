@@ -213,7 +213,11 @@ fn check_plural_group(
 }
 
 ///|
-fn lint_default(input : Bytes, delimiter~ : Char = ',') -> Array[Diagnostic] {
+fn lint_default(
+  input : Bytes,
+  delimiter~ : Char = ',',
+  source_locale~ : String = "",
+) -> Array[Diagnostic] {
   let parsed = parse_bytes(input, delimiter)
   if parsed.diagnostics.length() > 0 {
     return parsed.diagnostics
@@ -290,6 +294,31 @@ fn lint_default(input : Bytes, delimiter~ : Char = ',') -> Array[Diagnostic] {
         "At least one locale column is required",
       ),
     )
+  }
+  let mut source_col = -1
+  if source_locale != "" {
+    let wanted = locale_key(source_locale)
+    if locale_shape(header.fields[0]) && locale_key(header.fields[0]) == wanted {
+      source_col = 0
+    } else {
+      for col in locale_cols {
+        if locale_key(header.fields[col]) == wanted {
+          source_col = col
+        }
+      }
+    }
+    if source_col < 0 {
+      result.push(
+        diagnostic(
+          "error",
+          "GODOT_SOURCE_LOCALE",
+          header.line,
+          1,
+          "Requested source locale is not present in the header: " +
+          source_locale,
+        ),
+      )
+    }
   }
   let seen : Map[(String, String), Int32] = Map([])
   let mut active_plural = ""
@@ -411,12 +440,28 @@ fn lint_default(input : Bytes, delimiter~ : Char = ',') -> Array[Diagnostic] {
     }
     let reference = if key == "" { active_plural } else { key }
     let mut expected = placeholders(reference)
-    if expected.length() == 0 && key != "" && locale_cols.length() > 0 {
+    let mut comparable = expected.length() > 0
+    if source_col >= 0 {
+      let text = if source_col == 0 { reference } else { fields[source_col] }
+      expected = placeholders(text)
+      comparable = text != ""
+    } else if expected.length() == 0 && key != "" && locale_cols.length() > 0 {
       expected = placeholders(fields[locale_cols[0]])
+      comparable = expected.length() > 0
     }
     for j in locale_cols {
       let translation = fields[j]
-      if translation == "" && key != "" {
+      if translation == "" && key != "" && j == source_col {
+        result.push(
+          diagnostic(
+            "error",
+            "GODOT_EMPTY_SOURCE",
+            row.line,
+            j + 1,
+            "The chosen source locale has no translation",
+          ),
+        )
+      } else if translation == "" && key != "" {
         result.push(
           diagnostic(
             "warning",
@@ -427,7 +472,8 @@ fn lint_default(input : Bytes, delimiter~ : Char = ',') -> Array[Diagnostic] {
           ),
         )
       } else if translation != "" &&
-        expected.length() > 0 &&
+        comparable &&
+        j != source_col &&
         placeholders(translation) != expected {
         result.push(
           diagnostic(
@@ -450,8 +496,9 @@ pub fn lint_bytes(
   input : Bytes,
   delimiter~ : Char = ',',
   strict~ : Bool = false,
+  source_locale~ : String = "",
 ) -> Array[Diagnostic] {
-  let diagnostics = lint_default(input, delimiter~)
+  let diagnostics = lint_default(input, delimiter~, source_locale~)
   if !strict {
     return diagnostics
   }
@@ -469,6 +516,7 @@ pub fn lint_string(
   input : String,
   delimiter~ : Char = ',',
   strict~ : Bool = false,
+  source_locale~ : String = "",
 ) -> Array[Diagnostic] {
-  lint_bytes(@utf8.encode(input), delimiter~, strict~)
+  lint_bytes(@utf8.encode(input), delimiter~, strict~, source_locale~)
 }

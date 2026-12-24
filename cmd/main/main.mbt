@@ -1,5 +1,5 @@
 ///|
-let usage : String = "Usage: moonloccheck [--json] [--strict] [--delimiter comma|semicolon|tab] <file|->\n"
+let usage : String = "Usage: moonloccheck [--json] [--strict] [--source-locale LOCALE] [--delimiter comma|semicolon|tab] <file|->\n"
 
 ///|
 async fn main {
@@ -7,6 +7,7 @@ async fn main {
   let mut i = 1
   let mut as_json = false
   let mut strict = false
+  let mut source_locale = ""
   let mut delimiter = ','
   let mut path : String? = None
   while i < args.length() {
@@ -17,6 +18,14 @@ async fn main {
       }
       "--json" => as_json = true
       "--strict" => strict = true
+      "--source-locale" => {
+        i = i + 1
+        if i >= args.length() || args[i].has_prefix("-") || args[i] == "" {
+          @stdio.stderr.text.write(usage)
+          @env.exit(2)
+        }
+        source_locale = args[i]
+      }
       "--delimiter" => {
         i = i + 1
         if i >= args.length() {
@@ -61,7 +70,7 @@ async fn main {
       @env.exit(2)
     }
   }
-  let results = @lib.lint_bytes(input, delimiter~, strict~)
+  let results = @lib.lint_bytes(input, delimiter~, strict~, source_locale~)
   let mut errors = 0
   let mut warnings = 0
   for d in results {
