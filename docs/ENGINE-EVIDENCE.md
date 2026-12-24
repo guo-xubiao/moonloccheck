@@ -12,3 +12,18 @@ The two versions successfully imported `fixtures/godot/messages.csv` without err
 `locale_catalog.mbt` stores factual language identifiers and count-only data extracted through the public Godot `TranslationServer.get_all_languages()` / `get_plural_rules()` APIs. It does not copy engine source or evaluate plural expressions. On these releases, shared language plural rules matched; 4.6.3 had 615 language codes, 4.7.2 616 (`tok` was added). Known count mappings are 211 entries including selected region variants; missing rule information is treated as unknown rather than guessed. The tested legacy aliases `iw→he`, `in→id`, `no→nb`, and `en-US→en_US` are normalized for duplicate detection. Exact advanced locale variant and plural expression validation depends on the actual engine.
 
 Local toolchain: MoonBit 0.1.20261218; 16 tests on native, JS and Wasm, 5 CLI process cases. No remote CI run is claimed here. Further negative-case runtime evidence and independent fixture review are in progress.
+
+## Independent corpus extension (2026-12-24)
+
+Muse supplied the synthetic `fixtures/independent` corpus and a separate TranslationServer assertion script. The original ZIP SHA-256 was `6d7fdc87b9fe52a5a1069e2d808116fb4b6b7575214eca18ff8a06d389a658e5`; the extracted corpus checksums matched its manifest. The independent script is preserved in `fixtures/independent_engine/run_acceptance.gd` with attribution here. The runner `tests/engine_matrix.py` reports import and runtime exit statuses separately and uses fresh temporary user data and project directories.
+
+| Engine | Sequential import of three valid CSVs | Runtime exact checks | Original simultaneous import |
+|---|---|---|---|
+| 4.6.3 | 3/3 exit 0, no errors | 13/13, exit 0 | exit 0 |
+| 4.7.2 | 3/3 exit 0, no errors | 13/13, exit 0 | signal 4 / exit 134 on retry; 13/13 readback nevertheless passed |
+
+The 4.7.2 simultaneous import failure was observed twice in the isolated Linux environment: fatal index out-of-bounds / caller thread notification errors in the engine itself after generating translations. It is not a passing import. Sequential import of the same unchanged synthetic files worked, with no errors. This is an observed engine/environment interaction, not a confirmed upstream diagnosis; the existing single-table engine acceptance remains separate. `python3 tests/engine_matrix.py --batch-import <godot>` explicitly probes simultaneous behavior and exits nonzero on import failure; the default sequential mode checks every import and all readbacks.
+
+The 14 malformed or quality-deficient CSVs each returned engine import exit 0 under both versions, even when values were undesirable. In particular, invalid UTF-8 produced replacement-character warnings, and an empty `en` cell triggered a 4.6.3 bucket-table error but no corresponding 4.7.2 `en.translation` resource. A valid basic table's empty translation fell back to the English text at runtime. The static linter's normal mode catches all 14 through diagnostics, while default warning-only quality issues can be elevated with `--strict` and an explicit source locale. These probes are observations, not claims that every engine behavior is a lint rule. Run `python3 tests/engine_matrix.py --negative-probes <godot>` to reproduce and inspect them.
+
+As of this extension: 24 MoonBit tests on each native, JS and Wasm target; 7 CLI process checks; 17 independent static corpus checks. Real GitHub Actions run 6 passed on the plural grammar commit. Test code is AI-assisted (Dot and Muse) and fixture strings are synthetic.

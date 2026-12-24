@@ -45,6 +45,7 @@ Add module `guo-xubiao/moonloccheck` and import its root package once a Mooncake
 - `moon test --target native`, `moon test --target js`, `moon test --target wasm`
 - `bash tests/cli.sh` (Linux, Bash and Python 3)
 - `bash tests/engine.sh /path/to/Godot` (official Godot 4.6.3/4.7.2 Linux builds; scratch import with exact TranslationServer values, no production project data).
+- `python3 tests/corpus.py` after native build: additional independent CSV static checks. `python3 tests/engine_matrix.py /path/to/Godot` independently verifies the three-file engine corpus, with `--negative-probes` and `--batch-import` available to observe other engine behavior.
 
 See [engine evidence](docs/ENGINE-EVIDENCE.md), including version provenance and known limitations. Language semantics follow the [Godot spreadsheet localization guide](https://docs.godotengine.org/en/4.7/tutorials/i18n/localization_using_spreadsheets.html) and [CSV importer documentation](https://docs.godotengine.org/en/4.7/classes/class_resourceimportercsvtranslation.html).
 
