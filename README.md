@@ -25,8 +25,15 @@ After `moon build --target native`, run the generated `cmd/main/main.exe` binary
 
 Library API:
 
-```moonbit
-let results = @moonloccheck.lint_string("keys,en,fr\nA,Hi,Salut")
+```mbt check
+///|
+test "library quick start" {
+  let clean = @moonloccheck.lint_string("keys,en,fr\nA,Hi,Salut")
+  assert_eq(clean.length(), 0)
+  let results = @moonloccheck.lint_string("keys,en\nA,Hi\nA,Hello")
+  assert_eq(results[0].code, "GODOT_DUPLICATE_KEY")
+  assert_eq(results[0].line, 3)
+}
 ```
 
 Add module `guo-xubiao/moonloccheck` and import its root package once a Mooncakes release is available. The current source is usable locally; registry release and competition acceptance are not yet confirmed.
