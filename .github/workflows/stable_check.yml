@@ -20,4 +20,5 @@ jobs:
       - run: moon test --target wasm
       - run: moon build --target native
       - run: bash tests/cli.sh
+      - run: python3 tests/corpus.py
       - run: moon fmt && git diff --exit-code

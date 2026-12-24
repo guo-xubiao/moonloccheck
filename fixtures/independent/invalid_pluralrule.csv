@@ -1,0 +1,3 @@
+en,?plural,fr
+?pluralrule,,nplurals=two; plural=(n>=);
+There is %d apple,There are %d apples,Il y a %d pomme

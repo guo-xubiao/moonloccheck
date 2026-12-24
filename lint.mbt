@@ -224,6 +224,17 @@ pub fn lint_bytes(input : Bytes, delimiter~ : Char = ',') -> Array[Diagnostic] {
     return result
   }
   let header = parsed.rows[0]
+  if header.fields[0] == "?plural" || header.fields[0] == "?context" {
+    result.push(
+      diagnostic(
+        "error",
+        "GODOT_SPECIAL_FIRST_COLUMN",
+        header.line,
+        1,
+        "The first column is reserved for message keys; move special columns to the right",
+      ),
+    )
+  }
   let mut context_col = -1
   let mut plural_col = -1
   let locale_cols : Array[Int32] = []

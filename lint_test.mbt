@@ -154,3 +154,20 @@ test "named format placeholders may reorder but not disappear" {
     .any(fn(d) { d.code == "GODOT_PLACEHOLDER_MISMATCH" && d.column == 3 }),
   )
 }
+
+///|
+test "special columns cannot replace the message-key column" {
+  for first in ["?plural", "?context"] {
+    let r = @moonloccheck.lint_string(first + ",fr\nA,Bonjour")
+    assert_true(
+      r
+      .iter()
+      .any(fn(d) {
+        d.code == "GODOT_SPECIAL_FIRST_COLUMN" &&
+        d.severity == "error" &&
+        d.line == 1 &&
+        d.column == 1
+      }),
+    )
+  }
+}

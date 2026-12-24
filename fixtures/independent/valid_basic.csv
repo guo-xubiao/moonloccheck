@@ -1,0 +1,4 @@
+keys,en,fr,zh,_note
+GREET,"Hello, {name}!","Bonjour, {name} !",你好，{name}！,greeting
+SCORE,Score: %d,Score : %d,分数：%d,score
+ONLY_EN,Only in English,,,empty fr/zh are warnings

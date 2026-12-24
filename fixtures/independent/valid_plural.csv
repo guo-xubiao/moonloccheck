@@ -1,0 +1,5 @@
+en,?plural,fr,ru,zh,_note
+?pluralrule,,nplurals=2; plural=(n >= 2);,,,fr custom rule
+There is %d apple,There are %d apples,Il y a %d pomme,Есть %d яблоко,那里有%d个苹果,singular
+,,Il y a %d pommes,Есть %d яблока,,plural form 2
+,,,Есть %d яблок,,plural form 3 ru
