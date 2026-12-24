@@ -21,6 +21,8 @@ moon run --target native cmd/main -- fixtures/godot/messages.csv
 moon run --target native cmd/main -- --json fixtures/godot/messages.csv
 ```
 
+The CLI accepts one or more files. For multiple files, every file is checked even if an earlier file is missing or has lint errors. Batch JSON returns an ordered array of `{path, diagnostics, io_error}` objects; nonempty `io_error` means that file could not be read. The single-file JSON array remains unchanged. `-` (stdin) is allowed only by itself. Exit 2 takes precedence over 1 for a batch with read/usage errors.
+
 After `moon build --target native`, run the generated `cmd/main/main.exe` binary (path reported by MoonBit). Use `--delimiter comma|semicolon|tab` to select a delimiter, `--json` for machine-readable diagnostics, `--strict` to promote all warnings to errors, `--source-locale en` to explicitly select the source language column, `--godot-version 4.6|4.7` to select the tested language catalog (default 4.7), and `-` for stdin. Exit statuses: 0 no errors (warnings may remain unless `--strict` is set), 1 lint errors, 2 usage/I/O failure. JSON diagnostics contain `severity`, `code`, `line`, `column`, and `message`; line numbers are one-based physical record starts for semantic diagnostics, and physical character positions for CSV syntax diagnostics.
 
 **Source language:** With `--source-locale`, a missing source cell is an error and placeholder comparisons use that exact locale, even when the source has no placeholders. If the top-left heading matches the source locale, the source text is the key/plural key. Without this flag, base behavior uses placeholders in the key or first locale as a heuristic.

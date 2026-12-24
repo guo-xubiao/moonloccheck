@@ -34,4 +34,12 @@ printf 'keys,tok\nA,toki\n' > "$tmp/version.csv"
 set +e; "$bin" --godot-version 4.6 --json "$tmp/version.csv" > "$tmp/out"; status=$?; set -e
 [[ $status == 1 ]]
 python -c 'import json,sys; assert any(d["code"]=="GODOT_LOCALE_HEADER" for d in json.load(open(sys.argv[1])))' "$tmp/out"
-echo '8 CLI acceptance cases passed'   
+set +e; "$bin" --json "$tmp/ok.csv" "$tmp/bad.csv" > "$tmp/out"; status=$?; set -e
+[[ $status == 1 ]]
+python -c 'import json,sys; d=json.load(open(sys.argv[1])); assert len(d)==2 and d[0]["path"].endswith("ok.csv") and d[0]["diagnostics"]==[] and d[1]["diagnostics"][0]["code"]=="GODOT_DUPLICATE_KEY" and d[0]["io_error"]==""' "$tmp/out"
+set +e; "$bin" --json "$tmp/missing.csv" "$tmp/bad.csv" > "$tmp/out" 2> "$tmp/err"; status=$?; set -e
+[[ $status == 2 ]]
+python -c 'import json,sys; d=json.load(open(sys.argv[1])); assert len(d)==2 and d[0]["io_error"] and d[1]["diagnostics"][0]["code"]=="GODOT_DUPLICATE_KEY"' "$tmp/out"
+set +e; "$bin" --json - "$tmp/ok.csv" > "$tmp/out" 2> "$tmp/err"; status=$?; set -e
+[[ $status == 2 ]]
+echo '11 CLI acceptance cases passed'    
