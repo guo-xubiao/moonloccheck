@@ -1,0 +1,19 @@
+{
+  "engine_version": "4.8.stable.official.6b1d9928d",
+  "binary_sha256": "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a",
+  "runs": [
+    {
+      "mode": "single",
+      "trial": 1,
+      "import_rc": 0,
+      "runtime_rc": 0,
+      "translations": 80,
+      "readback": [
+        "VERIFY checks=960 failures=0"
+      ],
+      "seconds": 4.962,
+      "error_count": 0,
+      "pass": true
+    }
+  ]
+}

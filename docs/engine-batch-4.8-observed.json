@@ -1,0 +1,58 @@
+{
+  "engine_version": "4.8.stable.official.6b1d9928d",
+  "binary_sha256": "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a",
+  "runs": [
+    {
+      "mode": "default",
+      "trial": 1,
+      "import_rc": -6,
+      "runtime_rc": 1,
+      "translations": 76,
+      "readback": [
+        "VERIFY checks=960 failures=48"
+      ],
+      "seconds": 4.636,
+      "error_count": 2,
+      "pass": false
+    },
+    {
+      "mode": "default",
+      "trial": 2,
+      "import_rc": 0,
+      "runtime_rc": 0,
+      "translations": 80,
+      "readback": [
+        "VERIFY checks=960 failures=0"
+      ],
+      "seconds": 4.571,
+      "error_count": 0,
+      "pass": true
+    },
+    {
+      "mode": "single",
+      "trial": 1,
+      "import_rc": 0,
+      "runtime_rc": 0,
+      "translations": 80,
+      "readback": [
+        "VERIFY checks=960 failures=0"
+      ],
+      "seconds": 4.671,
+      "error_count": 0,
+      "pass": true
+    },
+    {
+      "mode": "single",
+      "trial": 2,
+      "import_rc": 0,
+      "runtime_rc": 0,
+      "translations": 80,
+      "readback": [
+        "VERIFY checks=960 failures=0"
+      ],
+      "seconds": 4.949,
+      "error_count": 0,
+      "pass": true
+    }
+  ]
+}
