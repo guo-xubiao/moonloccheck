@@ -25,3 +25,27 @@ jobs:
       - run: python3 tests/corpus.py
       - run: python3 tests/scale_regression.py
       - run: moon fmt && git diff --exit-code
+  native-portability:
+    name: Native CLI (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0 (Node 24)
+        with:
+          persist-credentials: false
+      - name: Install MoonBit stable
+        uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+      - run: moon version --all
+      - run: moon update
+      - run: moon check --deny-warn
+      - run: moon test --target native --release
+      - run: moon build --target native --release
+      - name: Test the actual native CLI
+        run: python tests/corpus.py _build/native/release/build/cmd/main/main.exe
+      - name: Verify large CSV and exact diagnostics
+        run: python tests/scale_regression.py _build/native/release/build/cmd/main/main.exe
