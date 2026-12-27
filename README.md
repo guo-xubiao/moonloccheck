@@ -11,7 +11,7 @@ Offline localization CSV quality gate for Godot 4.6/4.7, implemented in MoonBit.
 
 ## Quick start
 
-With MoonBit installed, run from the repository root:
+Install the [MoonBit toolchain](https://www.moonbitlang.com/download/) (compiler `moonc` 1.0.0-rc3 or later; 1.0.0-rc3 was verified). From the repository root:
 
 ```sh
 moon update
@@ -52,9 +52,11 @@ moon install guo-xubiao/moonloccheck/cmd/main@0.1.0 --bin ./bin
 ./bin/main --strict path/to/translations.csv
 ```
 
-These commands use the published version, not a source checkout. The executable is currently named `main`. Anonymous installation and both successful and failing lint cases were verified on Linux; Windows installation has not been tested. Competition acceptance is separate from publication and has not been confirmed.
+These commands use the published version, not a source checkout. The executable is currently named `main`. Anonymous installation and both successful and failing lint cases were verified on Linux. Published-package installation on Windows and macOS has not yet been tested; the source checkout's native CLI is independently verified on both platforms below. Final competition acceptance is separate from publication.
 
 ## Reproduce the tests
+
+**Cross-platform verification:** [GitHub Actions run 52074665012](https://github.com/guo-xubiao/moonloccheck/actions/runs/52074665012) passed on Linux, Windows and macOS for source check, native tests, native build, real CLI execution and large-CSV diagnostics. Linux additionally checks JavaScript and Wasm targets and formatting. Godot runtime import evidence is collected separately on Linux; cross-platform CLI checks do not demonstrate cross-platform Godot runtime compatibility.
 
 - `moon test --target native`, `moon test --target js`, `moon test --target wasm`
 - `bash tests/cli.sh` (Linux, Bash and Python 3)
